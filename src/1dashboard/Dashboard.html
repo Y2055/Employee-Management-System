@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="Dash_style.css">
+  <link rel="stylesheet" href="../../public/commen.css" />
+
+<style>
+  .a{
+    text-decoration: none;
+    color:white;
+  }
+  
+  .clickable-box {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .clickable-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  
+  .box-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 10px;
+  }
+  
+  .box-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+  
+  .box-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .box-label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 5px;
+  }
+  
+  .box-count {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+  }
+  
+  .dashboard-boxes .box {
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+
+</head>
+<body class="body">
+
+<div>
+    <nav class="navbar">
+    <div class="logo"><marquee>Welcome Admin..!</marquee></div>
+    </nav>
+
+    
+<div class="container">
+    <aside class="sidebar">
+      <nav>
+        <ul>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a class="a" href="./Dashboard.html"><li class="active">Dashboard</li></a><br>
+          <a class="a" href="../2employee/employee.html"><li>Employees</li></a><br>
+          <a class="a" href="../3department/department.html"><li>Department</li></a><br>
+          <a class="a" href="../4leves/leves.html"><li>Leaves</li></a><br>
+          <a class="a" href="../5salary/salary.html"><li>Salary</li></a><br>
+          <a class="a" href="../6setting/setting.html"><li>Setting</li></a><br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a href="../../index.html"><button class="logout">Logout</button></a>
+        </ul>
+      </nav> 
+    </aside>
+  
+
+
+<div>
+<main class="main-content">
+      <br><br><br>
+      <h1 class="h1">Dashboard overview</h1>
+      <br>
+      <div class="dashboard-boxes">
+        <div class="box clickable-box" onclick="viewEmployees()">
+          <div class="box-content">
+            <img src="profile.png" alt="Employees" class="box-icon">
+            <div class="box-text">
+              <span class="box-label">Total Employees</span>
+              <span class="box-count" id="totalEmployees">Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div class="box clickable-box" onclick="viewDepartments()">
+          <div class="box-content">
+            <img src="total_dipartments.png" alt="Departments" class="box-icon">
+            <div class="box-text">
+              <span class="box-label">Total Departments</span>
+              <span class="box-count" id="totalDepartments">Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div class="box clickable-box" onclick="viewSalary()">
+          <div class="box-content">
+            <img src="monthly_pay.png" alt="Salary" class="box-icon">
+            <div class="box-text">
+              <span class="box-label">Monthly Pay</span>
+              <span class="box-count" id="monthlyPay">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <br><br>
+      <h2 class="siz">Leave Details</h2>
+      <div class="dashboard-boxes">
+        <div class="box clickable-box" onclick="viewLeaveApplied()">
+          <div class="box-content">
+            <div class="box-text">
+              <span class="box-label">Leave Applied</span>
+              <span class="box-count" id="leaveApplied">Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div class="box clickable-box" onclick="viewLeavePending()">
+          <div class="box-content">
+            <div class="box-text">
+              <span class="box-label">Leave Pending</span>
+              <span class="box-count" id="leavePending">Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div class="box clickable-box" onclick="viewLeaveApproved()">
+          <div class="box-content">
+            <div class="box-text">
+              <span class="box-label">Leave Approved</span>
+              <span class="box-count" id="leaveApproved">Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div class="box clickable-box" onclick="viewLeaveRejected()">
+          <div class="box-content">
+            <div class="box-text">
+              <span class="box-label">Leave Rejected</span>
+              <span class="box-count" id="leaveRejected">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+</div>
+
+
+</div>
+</div>
+<script src="../../public/commen.js"></script>
+<script src="../api.js"></script>
+<script>
+  // Load dashboard data
+  async function loadDashboardData() {
+    try {
+      console.log('Loading dashboard data...');
+      
+      // Check authentication
+      const isAuthenticated = await Session.requireAuth();
+      if (!isAuthenticated) {
+        console.log('User not authenticated, redirecting to login...');
+        return;
+      }
+      
+      console.log('User authenticated, fetching dashboard stats...');
+      
+      // Load dashboard statistics
+      const statsResponse = await API.getDashboardStats();
+      console.log('Dashboard stats response:', statsResponse);
+      
+      if (statsResponse && statsResponse.success) {
+        const stats = statsResponse.data;
+        console.log('Dashboard stats data:', stats);
+        
+        // Update main dashboard boxes with real data
+        document.getElementById('totalEmployees').textContent = stats.total_employees || 0;
+        document.getElementById('totalDepartments').textContent = stats.total_departments || 0;
+        document.getElementById('monthlyPay').textContent = Utils.formatCurrency(stats.monthly_salary || 0);
+        
+        // Update leave statistics
+        const totalApplied = (stats.leave_counts.pending || 0) + (stats.leave_counts.approved || 0) + (stats.leave_counts.rejected || 0);
+        document.getElementById('leaveApplied').textContent = totalApplied;
+        document.getElementById('leavePending').textContent = stats.leave_counts.pending || 0;
+        document.getElementById('leaveApproved').textContent = stats.leave_counts.approved || 0;
+        document.getElementById('leaveRejected').textContent = stats.leave_counts.rejected || 0;
+        
+        // Add visual feedback for successful data load
+        console.log('✅ Dashboard data loaded successfully:', stats);
+        
+        console.log('Dashboard data updated successfully');
+      } else {
+        console.error('Dashboard stats failed:', statsResponse);
+        showDashboardError(statsResponse?.message || 'Failed to load dashboard data');
+      }
+    } catch (error) {
+      console.error('Error loading dashboard data:', error);
+      showDashboardError('Error loading dashboard data: ' + error.message);
+    }
+  }
+
+  function showDashboardError(message) {
+    console.log('Showing dashboard error:', message);
+    // Show error state
+    document.getElementById('totalEmployees').textContent = 'Error';
+    document.getElementById('totalDepartments').textContent = 'Error';
+    document.getElementById('monthlyPay').textContent = 'Error';
+    document.getElementById('leaveApplied').textContent = 'Error';
+    document.getElementById('leavePending').textContent = 'Error';
+    document.getElementById('leaveApproved').textContent = 'Error';
+    document.getElementById('leaveRejected').textContent = 'Error';
+    
+    // Show error message to user
+    setTimeout(() => {
+      alert('Dashboard Error: ' + message + '\n\nPlease make sure you are logged in as an admin.');
+    }, 1000);
+  }
+
+  // Navigation functions
+  function viewEmployees() {
+    window.location.href = '../2employee/employee.html';
+  }
+
+  function viewDepartments() {
+    window.location.href = '../3department/department.html';
+  }
+
+  function viewSalary() {
+    window.location.href = '../5salary/salary.html';
+  }
+
+  function viewLeaveApplied() {
+    window.location.href = '../4leves/leves.html';
+  }
+
+  function viewLeavePending() {
+    window.location.href = '../4leves/leves.html';
+  }
+
+  function viewLeaveApproved() {
+    window.location.href = '../4leves/leves.html';
+  }
+
+  function viewLeaveRejected() {
+    window.location.href = '../4leves/leves.html';
+  }
+  
+  // Load data when page loads
+  document.addEventListener('DOMContentLoaded', loadDashboardData);
+  
+  // Logout functionality
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('logout')) {
+      e.preventDefault();
+      Session.logout();
+    }
+  });
+</script>
+</body>
+</html>

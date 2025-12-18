@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Salary</title>
+  <link rel="stylesheet" href="salary.css">
+  <link rel="stylesheet" href="../../public/commen.css"/>
+
+<style>
+  .a{
+  text-decoration: none;
+  color:white;
+}
+</style>
+
+</head>
+
+
+
+
+<body class="body">
+<div>
+    <nav class="navbar">
+    <div class="logo"><marquee>Welcome Admin..!</marquee></div>
+    </nav>
+</div>
+    
+<div class="container">
+    <aside class="sidebar">
+      <nav>
+        <ul>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a class="a" href="../1dashboard/Dashboard.html"><li>Dashboard</li></a><br>
+          <a class="a" href="../2employee/employee.html"><li>Employees</li></a><br>
+          <a class="a" href="../3department/department.html"><li>Department</li></a><br>
+          <a class="a" href="../4leves/leves.html"><li>Leaves</li></a><br>
+          <a class="a" href="../5salary/salary.html"><li class="active">Salary</li></a><br>
+          <a class="a" href="../6setting/setting.html"><li>Setting</li></a><br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a href="../../index.html"><button class="logout">Logout</button></a>
+        </ul>
+      </nav> 
+    </aside>
+
+
+
+
+  
+    <main class="main-content">
+      <br><br><br><br>
+
+      <div class="button-container">
+                    <h1 style="margin-left:120px;">PAYMENT RECORDE</h1>
+                    
+                  
+                    <a href="salary pay.html"><button class="btn add_btn" id="hov2" style="margin-left:400px; width: 140px; margin-top:-50px; background-color:rgb(127, 148, 235);">
+                    <span  class="btn_icon" >Pay</span>
+                    </button></a>
+
+                    
+                    
+                  
+      </div>
+
+
+<br>             
+
+      <div align="center">
+      <div class="profile-card" >
+      <table class="employee-table">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>Base Salary</th>
+            <th>OT Hours</th>
+            <th>OT Amount</th>
+            <th>Total Amount</th>
+            <th>Month/Year</th>
+            <th>Payment Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="salaryTableBody">
+          <tr>
+            <td colspan="7" style="text-align: center;">Loading salary records...</td>
+          </tr>
+        </tbody>
+      </table>
+
+
+</div><br>
+</main>
+</div>
+
+</div>
+<script src="../../public/commen.js"></script>
+<script src="../api.js"></script>
+<script>
+  // Load salary data when page loads
+  document.addEventListener('DOMContentLoaded', async function() {
+    try {
+      // Check authentication
+      const isAuthenticated = await Session.requireAuth();
+      if (!isAuthenticated) return;
+
+      await loadSalaries();
+    } catch (error) {
+      console.error('Error loading salaries:', error);
+    }
+  });
+
+  async function loadSalaries() {
+    try {
+      const response = await API.getSalaries();
+      if (response.success) {
+        const salaries = response.data;
+        const tbody = document.getElementById('salaryTableBody');
+        
+        if (salaries.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align: center;">No salary records found</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = salaries.map(salary => `
+          <tr>
+            <td>${salary.emp_id}</td>
+            <td>${salary.first_name} ${salary.last_name}</td>
+            <td>${Utils.formatCurrency(salary.monthly_salary || salary.amount)}</td>
+            <td>${salary.ot_hours || 0}</td>
+            <td>${Utils.formatCurrency(salary.ot_amount || 0)}</td>
+            <td>${Utils.formatCurrency(salary.amount)}</td>
+            <td>${salary.month_year}</td>
+            <td>${Utils.formatDate(salary.payment_date)}</td>
+            <td>
+              <span class="status-badge status-${salary.status}">${salary.status.charAt(0).toUpperCase() + salary.status.slice(1)}</span>
+            </td>
+            <td>
+              ${salary.status === 'pending' ? `
+                <button class="btn" onclick="markAsPaid(${salary.id})">Mark as Paid</button>
+              ` : `
+                <span>Paid</span>
+              `}
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        document.getElementById('salaryTableBody').innerHTML = 
+          '<tr><td colspan="10" style="text-align: center;">Error loading salary records</td></tr>';
+      }
+    } catch (error) {
+      console.error('Error loading salaries:', error);
+      document.getElementById('salaryTableBody').innerHTML = 
+        '<tr><td colspan="10" style="text-align: center;">Error loading salary records</td></tr>';
+    }
+  }
+
+  function markAsPaid(id) {
+    if (confirm('Are you sure you want to mark this salary as paid?')) {
+      API.updateSalaryStatus(id, 'paid')
+        .then(response => {
+          if (response.success) {
+            Utils.showSuccess('Salary marked as paid successfully');
+            loadSalaries(); // Reload the table
+          } else {
+            Utils.showErrorAlert(response.message);
+          }
+        })
+        .catch(error => {
+          console.error('Error updating salary status:', error);
+          Utils.showErrorAlert('Error updating salary status');
+        });
+    }
+  }
+
+  // Logout functionality
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('logout')) {
+      e.preventDefault();
+      Session.logout();
+    }
+  });
+</script>
+
+<style>
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  
+  .status-pending {
+    background-color: #ffc107;
+    color: #000;
+  }
+  
+  .status-paid {
+    background-color: #28a745;
+    color: #fff;
+  }
+</style>
+</body>
+</html>

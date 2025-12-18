@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Add Department</title>
+  <link rel="stylesheet" href="department.css">
+  <link rel="stylesheet" href="../../public/commen.css"  />
+
+</head>
+
+
+
+
+<body class="body">
+<div>
+    <nav class="navbar">
+    <div class="logo"><marquee>Welcome Admin..!</marquee></div>
+    </nav>
+</div>
+    
+<div class="container">
+    <aside class="sidebar">
+      <nav>
+        <ul>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a class="a" href="../1dashboard/Dashboard.html"><li>Dashboard</li></a><br>
+          <a class="a" href="../2employee/employee.html"><li >Employees</li></a><br>
+          <a class="a" href="../3department/department.html"><li class="active">Department</li></a><br>
+          <a class="a" href="../4leves/leves.html"><li>Leaves</li></a><br>
+          <a class="a" href="../5salary/salary.html"><li>Salary</li></a><br>
+          <a class="a" href="../6setting/setting.html"><li>Setting</li></a><br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a href="../../index.html"><button class="logout">Logout</button></a>
+        </ul>
+      </nav> 
+    </aside>
+  
+
+
+
+
+  <div>
+    
+    <main class="main-content" >
+      <br><br><br><br>
+      <h1 class="h1h" align="center">Manage Department</h1>
+
+        <br><br><br>
+  
+      
+        <div class="profile-card2">
+          <div align="left" >
+    <button   onclick="history.back()" style= " width: 80px; height: 30px; background-color: #0792f5; color: white; border:solid black; border-radius: 5px; cursor: pointer;">
+        ← Back
+    </button></div>
+          <br>
+            <h1 class="h1" style="font-size:35px; text-align: center;">Add New Department</h1>
+            <br><br><br><br>
+            <!-- Add Department Form -->
+<form id="addDepartmentForm" align="center">
+               
+             
+                <div>
+                <label class="h1">Department Name *</label>
+                <input class="sub" type="text" id="deptName" name="dept_name" placeholder="Enter Department Name" required/>
+                </div>
+                <br><br>
+                <div>
+                <label class="h1">Number of Employees</label>
+                <input class="sub" type="number" id="empCount" name="emp_count" placeholder="Enter number of employees" min="0" value="0"/>
+                </div>
+                <br><br>
+                <div>
+                <label class="h1">Description</label>
+                <textarea class="sub" id="description" name="description" rows="5" cols="30" placeholder="Enter details about the department"></textarea>
+                </div>
+            
+            <br><br>
+            
+              <button class="subreset" type="submit" style="width: 30%; height: 40px; border-radius: 10px;">Add Department</button>
+              <button class="subreset" type="reset" style="width: 30%; height:40px; border-radius:10px; " >Reset</button>
+            
+            
+            <br>
+          </form>
+        </div>
+      
+    </form>
+
+    </main>
+</div>
+
+
+
+</div>
+</div>
+<script src="../../public/commen.js"></script>
+<script src="../api.js"></script>
+<script>
+  // Load page and check authentication
+  document.addEventListener('DOMContentLoaded', async function() {
+    try {
+      // Check authentication
+      const isAuthenticated = await Session.requireAuth();
+      if (!isAuthenticated) return;
+    } catch (error) {
+      console.error('Error loading page:', error);
+    }
+  });
+
+  // Handle form submission
+  document.getElementById('addDepartmentForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    try {
+      // Get form data
+      const formData = {
+        dept_name: document.getElementById('deptName').value,
+        emp_count: document.getElementById('empCount').value || 0,
+        description: document.getElementById('description').value
+      };
+
+      // Validate required fields
+      if (!formData.dept_name.trim()) {
+        Utils.showErrorAlert('Please enter a department name');
+        return;
+      }
+
+      // Show loading
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Adding...';
+      submitBtn.disabled = true;
+
+      // Submit to API
+      const response = await API.createDepartment(formData);
+      
+      if (response.success) {
+        Utils.showSuccess('Department added successfully!');
+        // Reset form
+        document.getElementById('addDepartmentForm').reset();
+        // Redirect back to department list
+        setTimeout(() => {
+          window.location.href = 'department.html';
+        }, 1500);
+      } else {
+        Utils.showErrorAlert('Failed to add department: ' + response.message);
+      }
+    } catch (error) {
+      console.error('Error adding department:', error);
+      Utils.showErrorAlert('Error adding department');
+    } finally {
+      // Reset button
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.textContent = 'Add Department';
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Logout functionality
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('logout')) {
+      e.preventDefault();
+      Session.logout();
+    }
+  });
+</script>
+</body>
+</html>

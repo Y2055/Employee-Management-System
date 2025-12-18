@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Leaves - Employee</title>
+    <link rel="stylesheet" href="leave.css">
+    <link rel="stylesheet" href="../../public/commen.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        
+        .header {
+            background-color: #2c5aa0;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .welcome-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .logout-btn {
+            background-color: #2c5aa0;
+            color: white;
+            border: 2px solid white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .logout-btn:hover {
+            background-color: white;
+            color: #2c5aa0;
+        }
+        
+        .container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .sidebar {
+            background-color: #34495e;
+            width: 200px;
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-item:hover {
+            background-color: #2c3e50;
+        }
+        
+        .nav-item.active {
+            background-color: #27ae60;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: white;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .page-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .add-leave-btn {
+            background-color: #2c5aa0;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .add-leave-btn:hover {
+            background-color: #1e3a5f;
+        }
+        
+        .leaves-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .leaves-table th,
+        .leaves-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .leaves-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .leaves-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn-submit {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-submit:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-cancel {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #545b62;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="welcome-text">Welcome, <span id="employeeName">User</span></div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="../2employee/employee_dashboard.html" class="nav-item">Dashboard</a>
+            <a href="../2employee/employee_profile.html" class="nav-item">My Profile</a>
+            <a href="employee_leaves.html" class="nav-item active">Leave</a>
+            <a href="../5salary/employee_salary.html" class="nav-item">Salary</a>
+            <a href="../6setting/employee_settings.html" class="nav-item">Setting</a>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Manage Leaves</h1>
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="Search by Status" id="searchInput">
+                    <button class="add-leave-btn" onclick="applyLeave()">Add Leave</button>
+                </div>
+            </div>
+
+            <!-- Leaves Table -->
+            <table class="leaves-table" id="leavesTable">
+                <thead>
+                    <tr>
+                        <th>SNO</th>
+                        <th>LEAVE TYPE</th>
+                        <th>FROM</th>
+                        <th>TO</th>
+                        <th>DESCRIPTION</th>
+                        <th>APPLIED DATE</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody id="leavesTableBody">
+                    <tr>
+                        <td colspan="7" class="no-data">Loading leaves...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="../../public/commen.js"></script>
+    <script src="../api.js"></script>
+    <script>
+        let allLeaves = [];
+
+        // Load employee leaves when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // Check authentication
+                const isAuthenticated = await Session.requireAuth();
+                if (!isAuthenticated) return;
+
+                // Load employee data
+                await loadEmployeeData();
+                await loadLeaves();
+                
+                // Setup search functionality
+                document.getElementById('searchInput').addEventListener('input', filterLeaves);
+            } catch (error) {
+                console.error('Error loading employee leaves:', error);
+            }
+        });
+
+        async function loadEmployeeData() {
+            try {
+                const sessionResponse = await API.checkSession();
+                if (sessionResponse.logged_in) {
+                    document.getElementById('employeeName').textContent = sessionResponse.user.username;
+                }
+            } catch (error) {
+                console.error('Error loading employee data:', error);
+            }
+        }
+
+        async function loadLeaves() {
+            try {
+                const response = await API.getLeaves();
+                if (response.success) {
+                    allLeaves = response.data;
+                    displayLeaves(allLeaves);
+                } else {
+                    displayNoData('Failed to load leaves');
+                }
+            } catch (error) {
+                console.error('Error loading leaves:', error);
+                displayNoData('Error loading leaves');
+            }
+        }
+
+        function displayLeaves(leaves) {
+            const tbody = document.getElementById('leavesTableBody');
+            
+            if (leaves.length === 0) {
+                displayNoData('No leaves found');
+                return;
+            }
+
+            tbody.innerHTML = leaves.map((leave, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${leave.leave_type_name || leave.leave_type}</td>
+                    <td>${Utils.formatDate(leave.start_date)}</td>
+                    <td>${Utils.formatDate(leave.end_date)}</td>
+                    <td>${leave.reason || 'No description'}</td>
+                    <td>${Utils.formatDate(leave.created_at)}</td>
+                    <td><span class="status-badge status-${leave.status}">${leave.status.toUpperCase()}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function displayNoData(message) {
+            const tbody = document.getElementById('leavesTableBody');
+            tbody.innerHTML = `<tr><td colspan="7" class="no-data">${message}</td></tr>`;
+        }
+
+        function filterLeaves() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredLeaves = allLeaves.filter(leave => 
+                leave.status.toLowerCase().includes(searchTerm) ||
+                (leave.leave_type_name && leave.leave_type_name.toLowerCase().includes(searchTerm)) ||
+                (leave.reason && leave.reason.toLowerCase().includes(searchTerm))
+            );
+            displayLeaves(filteredLeaves);
+        }
+
+        function applyLeave() {
+            openApplyLeaveModal();
+        }
+
+        function logout() {
+            Session.logout();
+        }
+    </script>
+
+    <!-- Apply Leave Modal -->
+    <div id="applyLeaveModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Apply Leave</h2>
+                <span class="close" onclick="closeApplyLeaveModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="applyLeaveForm">
+                    <div class="form-group">
+                        <label for="leaveType">Leave Type *</label>
+                        <select id="leaveType" name="leave_type" required>
+                            <option value="">Select Leave Type</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="startDate">Start Date *</label>
+                        <input type="date" id="startDate" name="start_date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endDate">End Date *</label>
+                        <input type="date" id="endDate" name="end_date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reason">Reason *</label>
+                        <textarea id="reason" name="reason" placeholder="Enter reason for leave" required></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Apply Leave</button>
+                        <button type="button" class="btn-cancel" onclick="closeApplyLeaveModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal functionality
+        function openApplyLeaveModal() {
+            console.log('Opening apply leave modal...');
+            document.getElementById('applyLeaveModal').style.display = 'flex';
+            loadLeaveTypes();
+        }
+
+        function closeApplyLeaveModal() {
+            document.getElementById('applyLeaveModal').style.display = 'none';
+            document.getElementById('applyLeaveForm').reset();
+        }
+
+        async function loadLeaveTypes() {
+            try {
+                console.log('Loading leave types...');
+                const response = await API.getLeaveTypes();
+                console.log('Leave types response:', response);
+                
+                if (response.success) {
+                    const leaveTypes = response.data;
+                    console.log('Leave types data:', leaveTypes);
+                    const leaveTypeSelect = document.getElementById('leaveType');
+                    leaveTypeSelect.innerHTML = '<option value="">Select Leave Type</option>';
+                    
+                    if (leaveTypes && leaveTypes.length > 0) {
+                        leaveTypes.forEach(type => {
+                            const option = document.createElement('option');
+                            option.value = type.id;
+                            option.textContent = type.type_name;
+                            leaveTypeSelect.appendChild(option);
+                        });
+                        console.log(`Loaded ${leaveTypes.length} leave types`);
+                    } else {
+                        console.log('No leave types found in database');
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No leave types available';
+                        leaveTypeSelect.appendChild(option);
+                    }
+                } else {
+                    console.error('Failed to load leave types:', response.message);
+                    alert('Failed to load leave types: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Error loading leave types:', error);
+                alert('Error loading leave types: ' + error.message);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('applyLeaveForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                leave_type: document.getElementById('leaveType').value,
+                start_date: document.getElementById('startDate').value,
+                end_date: document.getElementById('endDate').value,
+                reason: document.getElementById('reason').value
+            };
+
+            // Validation
+            if (!formData.leave_type || !formData.start_date || !formData.end_date || !formData.reason) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            if (new Date(formData.start_date) > new Date(formData.end_date)) {
+                alert('End date must be after start date');
+                return;
+            }
+
+            try {
+                // Show loading
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                submitBtn.textContent = 'Applying...';
+                submitBtn.disabled = true;
+
+                const response = await API.createLeave(formData);
+                
+                if (response.success) {
+                    alert('Leave application submitted successfully!');
+                    closeApplyLeaveModal();
+                    loadLeaves(); // Reload the leaves table
+                } else {
+                    alert('Failed to submit leave application: ' + response.message);
+                }
+            } catch (error) {
+                console.error('Error submitting leave application:', error);
+                alert('Error submitting leave application');
+            } finally {
+                // Reset button
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                submitBtn.textContent = 'Apply Leave';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('applyLeaveModal');
+            if (event.target === modal) {
+                closeApplyLeaveModal();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Employee Login</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="style_emp.css" />
+    <link rel="stylesheet" href="commen.css" />
+  </head>
+
+  <body class="body">
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+
+    <main class="split">
+      <section class="visual" aria-hidden="true"></section>
+
+      <section class="form-side">
+        <div class="card" role="form" aria-labelledby="loginTitle">
+
+          <div style="justify-content: center; display: flex;">
+            <img src="profile_icon.png" width="120" height="120" alt="Profile Icon" />
+          </div>
+
+          <h1 id="loginTitle">Login</h1>
+
+          <form id="loginForm" novalidate>
+            <!-- Username -->
+            <div class="field">
+              <label for="username">Username</label>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                placeholder="Enter your username"
+                required
+                aria-invalid="false"
+              />
+              <div id="usernameError" class="error-msg" aria-live="polite"></div>
+            </div>
+
+            <!-- Password (toggle removed) -->
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+                minlength="6"
+                aria-invalid="false"
+              />
+              <div id="passwordError" class="error-msg" aria-live="polite"></div>
+            </div>
+
+            <!-- Forgot password link -->
+            <div class="links">
+              <a href="7resetpassword.html" id="forgot">Forgot password?</a>
+            </div>
+
+            <!-- Login button -->
+            <button class="btn" type="submit">Login</button>
+          </form>
+
+          <!-- Register link -->
+          <p class="register">
+            Don't have an account?
+            <a href="8registeruser.html">Register now</a>
+          </p>
+
+          <!-- Back button -->
+          <div align="left">
+            <a href="../index.html"><button>← Back to Home</button></a>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="script_emp.js"></script>
+    <script src="commen.js"></script>
+    <script>
+      // Enhanced login functionality
+      document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        if (!username || !password) {
+          alert('Please fill in all fields');
+          return;
+        }
+        
+        try {
+          const response = await fetch('../backend/auth/login.php', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password })
+          });
+          
+          const result = await response.json();
+          
+          if (result.success) {
+            if (result.user.role === 'employee') {
+              window.location.href = result.redirect;
+            } else {
+              alert('Access denied. Employee login required.');
+            }
+          } else {
+            alert(result.message);
+          }
+        } catch (error) {
+          console.error('Login error:', error);
+          alert('Login failed. Please try again.');
+        }
+      });
+    </script>
+  </body>
+</html>

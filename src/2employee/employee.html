@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Employee</title>
+  <link rel="stylesheet" href="style_employee.css">
+  <link rel="stylesheet" href="../../public/commen.css"/>
+
+<style>
+  .a{
+  text-decoration: none;
+  color:white;
+}
+</style>
+
+</head>
+
+
+
+
+<body class="body">
+<div>
+    <nav class="navbar">
+    <div class="logo"><marquee>Welcome Admin..!</marquee></div>
+    </nav>
+</div>
+    
+<div class="container">
+    <aside class="sidebar">
+      <nav>
+        <ul>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a class="a" href="../1dashboard/Dashboard.html"><li>Dashboard</li></a><br>
+          <a class="a" href="../2employee/employee.html"><li class="active">Employees</li></a><br>
+          <a class="a" href="../3department/department.html"><li>Department</li></a><br>
+          <a class="a" href="../4leves/leves.html"><li>Leaves</li></a><br>
+          <a class="a" href="../5salary/salary.html"><li>Salary</li></a><br>
+          <a class="a" href="../6setting/setting.html"><li>Setting</li></a><br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a href="../../index.html"><button class="logout">Logout</button></a>
+        </ul>
+      </nav> 
+    </aside>
+
+
+
+
+  <div>
+    <main class="main-content">
+      <br><br><br>
+      <h1 class="h1h">Manage Employees</h1>
+
+
+                <br>
+                <br>
+                <div class="button-container">
+                    <input class="btn search_btn" type="text" name="search" placeholder=" 🔍 Search By employee ID ">
+                    <span class="btn_icon"></span>
+                    
+                  
+                    <a href="add employee.html"><button class="btn add_btn" id="hov2" style="width:100%;">
+                    <span  class="btn_icon" >Add New employee</span>
+                    </button></a>
+
+                    
+                    
+                </div>
+  
+  
+        <br>
+        <br>
+      
+        <div>
+        <div class="profile-card">
+
+
+          <div align="center">
+          <img class="img" src="profile.png " alt="databace image" >
+          </div>
+          <br>
+          
+
+          
+            
+            <table class="employee-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Email</th>
+                  <th>Mobile</th>
+                  <th>Designation</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employeeTableBody">
+                <tr>
+                  <td colspan="7" style="text-align: center;">Loading employees...</td>
+                </tr>
+              </tbody>
+            </table>
+        </div>
+        </div>
+
+  
+    </main>
+  </div>
+  </div>
+
+
+
+
+
+</div>
+<script src="../../public/commen.js"></script>
+<script src="../api.js"></script>
+<script>
+  // Load employees data when page loads
+  document.addEventListener('DOMContentLoaded', async function() {
+    try {
+      // Check authentication
+      const isAuthenticated = await Session.requireAuth();
+      if (!isAuthenticated) return;
+
+      await loadEmployees();
+    } catch (error) {
+      console.error('Error loading employees:', error);
+    }
+  });
+
+  let employees = []; // Store employees globally
+
+  async function loadEmployees() {
+    try {
+      const response = await API.getEmployees();
+      if (response.success) {
+        employees = response.data;
+        const tbody = document.getElementById('employeeTableBody');
+        
+        if (employees.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No employees found</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = employees.map(employee => `
+          <tr>
+            <td>${employee.emp_id}</td>
+            <td>${employee.first_name} ${employee.last_name}</td>
+            <td>${employee.dept_name || 'N/A'}</td>
+            <td>${employee.email}</td>
+            <td>${employee.mobile || 'N/A'}</td>
+            <td>${employee.designation || 'N/A'}</td>
+            <td>
+              <button class="btn" onclick="editEmployee(${employee.id})">Edit</button>
+              <button class="btn" onclick="deleteEmployee(${employee.id})">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        document.getElementById('employeeTableBody').innerHTML = 
+          '<tr><td colspan="7" style="text-align: center;">Error loading employees</td></tr>';
+      }
+    } catch (error) {
+      console.error('Error loading employees:', error);
+      document.getElementById('employeeTableBody').innerHTML = 
+        '<tr><td colspan="7" style="text-align: center;">Error loading employees</td></tr>';
+    }
+  }
+
+  function editEmployee(id) {
+    // Find the employee data
+    const employee = employees.find(emp => emp.id == id);
+    if (!employee) {
+      Utils.showErrorAlert('Employee not found');
+      return;
+    }
+
+    // Create edit form data
+    const editData = {
+      id: employee.id,
+      emp_id: employee.emp_id,
+      first_name: employee.first_name,
+      last_name: employee.last_name,
+      email: employee.email,
+      mobile: employee.mobile,
+      designation: employee.designation,
+      department_id: employee.department_id,
+      salary: employee.salary
+    };
+
+    // For now, redirect to a simple edit page or show a modal
+    // You can implement a modal or redirect to an edit page
+    const editForm = prompt(`Edit Employee: ${employee.first_name} ${employee.last_name}\n\nEnter new email:`, employee.email);
+    
+    if (editForm && editForm !== employee.email) {
+      // Update employee
+      updateEmployee(id, { email: editForm });
+    }
+  }
+
+  async function updateEmployee(id, updateData) {
+    try {
+      const response = await API.updateEmployee(id, updateData);
+      if (response.success) {
+        Utils.showSuccess('Employee updated successfully!');
+        loadEmployees(); // Reload the table
+      } else {
+        Utils.showErrorAlert('Failed to update employee: ' + response.message);
+      }
+    } catch (error) {
+      console.error('Error updating employee:', error);
+      Utils.showErrorAlert('Error updating employee');
+    }
+  }
+
+  function deleteEmployee(id) {
+    if (confirm('Are you sure you want to delete this employee?')) {
+      API.deleteEmployee(id)
+        .then(response => {
+          if (response.success) {
+            Utils.showSuccess('Employee deleted successfully');
+            loadEmployees(); // Reload the table
+          } else {
+            Utils.showErrorAlert(response.message);
+          }
+        })
+        .catch(error => {
+          console.error('Error deleting employee:', error);
+          Utils.showErrorAlert('Error deleting employee');
+        });
+    }
+  }
+
+  // Search functionality
+  document.querySelector('.search_btn').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('#employeeTableBody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+  });
+
+  // Logout functionality
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('logout')) {
+      e.preventDefault();
+      Session.logout();
+    }
+  });
+</script>
+</body>
+</html>

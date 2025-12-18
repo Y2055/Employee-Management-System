@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Add Employee</title>
+  <link rel="stylesheet" href="style_employee.css">
+  <link rel="stylesheet" href="../../public/commen.css"  />
+  
+  <style>
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: auto;
+      padding: 0;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      background-color: #2c5aa0;
+      color: white;
+      padding: 20px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.5em;
+    }
+
+    .close {
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close:hover {
+      opacity: 0.7;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+  </style>
+
+</head>
+
+
+
+
+<body class="body">
+<div>
+    <nav class="navbar">
+    <div class="logo"><marquee>Welcome Admin..!</marquee></div>
+    </nav>
+</div>
+    
+<div class="container">
+    <aside class="sidebar">
+      <nav>
+        <ul>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a class="a" href="../1dashboard/Dashboard.html"><li>Dashboard</li></a><br>
+          <a class="a" href="../2employee/employee.html"><li class="active">Employees</li></a><br>
+          <a class="a" href="../3department/department.html"><li>Department</li></a><br>
+          <a class="a" href="../4leves/leves.html"><li>Leaves</li></a><br>
+          <a class="a" href="../5salary/salary.html"><li>Salary</li></a><br>
+          <a class="a" href="../6setting/setting.html"><li>Setting</li></a><br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <a href="../../index.html"><button class="logout">Logout</button></a>
+        </ul>
+      </nav> 
+    </aside>
+  
+
+
+
+
+  <div>
+    
+    <main class="main-content" >
+      <br><br>
+
+
+<div align="right" >
+    <button   onclick="history.back()" style= " width: 80px; height: 30px; background-color: #0792f5; color: white; border:solid black; border-radius: 5px; cursor: pointer;">
+        ← Back
+    </button></div>
+
+      <h1 class="h1h" align="center" >Manage Employees</h1>
+
+        <br><br>
+  
+      <div align="center">
+        <div class="profile-card" align="left">
+          
+          
+          
+            <h1 style="font-size:35px;">Add New Employee</h1>
+            <br><br>
+            <!-- Add Employee Form -->
+<form id="addEmployeeForm">
+            <div class="button-container">
+                <div>
+                <label>First Name *</label>
+                <input class="sub" type="text" id="firstName" name="first_name" placeholder="Enter First Name" required/>
+                </div>
+
+                <div>
+                <label>Last Name *</label>
+                <input class="sub" type="text" id="lastName" name="last_name" placeholder="Enter Last Name" required/>
+                </div>
+            </div>
+            <br>
+            <div class="button-container">
+                <div>
+                <label>Email *</label>
+                <input class="sub" type="email" id="email" name="email" placeholder="Enter Employee Email" required/>
+                </div>
+
+                <div>
+                <label>Mobile</label>
+                <input class="sub" type="tel" id="mobile" name="mobile" placeholder="Enter Mobile Number"/>
+                </div>
+            </div>
+            <br>
+            <div class="button-container">
+                <div>
+                <label>Designation</label>
+                <input class="sub" type="text" id="designation" name="designation" placeholder="Enter Designation"/>
+                </div>
+
+                <div>
+                <label>Salary</label>
+                <input class="sub" type="number" id="salary" name="salary" placeholder="Enter Salary" step="0.01" min="0"/>
+                </div>
+            </div>
+            <br>
+            <div class="button-container">
+                <div>
+                <label>Department *</label>
+                <select class="sub" id="department" name="department_id" required>
+                  <option value="">Select Department</option>
+                </select>
+                </div>
+
+                <div>
+                <label>Hire Date</label>
+                <input class="sub" type="date" id="hireDate" name="hire_date"/>
+                </div>   
+            </div>
+            <br>
+            <br>
+            
+              <button class="subreset" type="submit">Add Employee</button>
+              <button class="subreset" type="reset">Reset</button>
+
+            
+
+
+            </div>
+            <br><br>
+          
+        </div>
+      </div>
+    </form>
+
+    </main>
+</div>
+
+
+
+</div>
+
+<!-- Employee Credentials Modal -->
+<div id="credentialsModal" class="modal" style="display: none;">
+  <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-header">
+      <h2>🎉 Employee Created Successfully!</h2>
+      <span class="close" onclick="closeCredentialsModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+        <h3 style="color: #2c5aa0; margin-bottom: 15px;">📋 Employee Login Credentials</h3>
+        <p style="margin-bottom: 10px; color: #666;">Please provide these credentials to the employee:</p>
+        
+        <div style="background-color: white; padding: 15px; border-radius: 5px; border-left: 4px solid #28a745;">
+          <p><strong>Employee Name:</strong> <span id="generatedEmployeeName" style="color: #2c5aa0;"></span></p>
+          <p><strong>Employee ID:</strong> <span id="generatedEmployeeId" style="color: #2c5aa0;"></span></p>
+          <p><strong>Username:</strong> <span id="generatedUsername" style="color: #2c5aa0;"></span></p>
+          <p><strong>Password:</strong> <span id="generatedPassword" style="color: #dc3545; font-family: monospace; font-size: 16px;"></span></p>
+        </div>
+        
+        <div style="margin-top: 15px;">
+          <button onclick="copyCredentials()" style="background-color: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-right: 10px;">
+            📋 Copy Credentials
+          </button>
+          <button onclick="closeCredentialsModal()" style="background-color: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+            Close
+          </button>
+        </div>
+      </div>
+      
+      <div style="background-color: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107;">
+        <p style="margin: 0; color: #856404;"><strong>⚠️ Important:</strong> Please save these credentials securely. The employee will need them to log in to the system.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="../../public/commen.js"></script>
+<script src="../api.js"></script>
+<script>
+  // Load departments when page loads
+  document.addEventListener('DOMContentLoaded', async function() {
+    try {
+      // Check authentication
+      const isAuthenticated = await Session.requireAuth();
+      if (!isAuthenticated) return;
+
+      await loadDepartments();
+    } catch (error) {
+      console.error('Error loading page:', error);
+    }
+  });
+
+  async function loadDepartments() {
+    try {
+      const response = await API.getDepartments();
+      if (response.success) {
+        const departments = response.data;
+        const departmentSelect = document.getElementById('department');
+        
+        departments.forEach(dept => {
+          const option = document.createElement('option');
+          option.value = dept.id;
+          option.textContent = dept.dept_name;
+          departmentSelect.appendChild(option);
+        });
+      } else {
+        Utils.showErrorAlert('Failed to load departments: ' + response.message);
+      }
+    } catch (error) {
+      console.error('Error loading departments:', error);
+      Utils.showErrorAlert('Error loading departments');
+    }
+  }
+
+  // Handle form submission
+  document.getElementById('addEmployeeForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    try {
+      // Get form data
+      const formData = {
+        first_name: document.getElementById('firstName').value,
+        last_name: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        mobile: document.getElementById('mobile').value,
+        designation: document.getElementById('designation').value,
+        department_id: document.getElementById('department').value,
+        hire_date: document.getElementById('hireDate').value || new Date().toISOString().split('T')[0],
+        salary: document.getElementById('salary').value || 0
+      };
+
+      // Validate required fields
+      if (!formData.first_name || !formData.last_name || !formData.email || !formData.department_id) {
+        Utils.showErrorAlert('Please fill in all required fields');
+        return;
+      }
+
+      // Show loading
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Adding...';
+      submitBtn.disabled = true;
+
+      // Submit to API
+      const response = await API.createEmployee(formData);
+      
+      if (response.success) {
+        // Show credentials if available
+        if (response.credentials) {
+          showEmployeeCredentials(response.credentials);
+        } else {
+          Utils.showSuccess('Employee added successfully!');
+        }
+        // Reset form
+        document.getElementById('addEmployeeForm').reset();
+        // Redirect back to employee list after showing credentials
+        setTimeout(() => {
+          window.location.href = 'employee.html';
+        }, 5000);
+      } else {
+        Utils.showErrorAlert('Failed to add employee: ' + response.message);
+      }
+    } catch (error) {
+      console.error('Error adding employee:', error);
+      Utils.showErrorAlert('Error adding employee');
+    } finally {
+      // Reset button
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.textContent = 'Add Employee';
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Function to show employee credentials
+  function showEmployeeCredentials(credentials) {
+    const modal = document.getElementById('credentialsModal');
+    const usernameSpan = document.getElementById('generatedUsername');
+    const passwordSpan = document.getElementById('generatedPassword');
+    const employeeIdSpan = document.getElementById('generatedEmployeeId');
+    const employeeNameSpan = document.getElementById('generatedEmployeeName');
+    
+    employeeNameSpan.textContent = credentials.name;
+    usernameSpan.textContent = credentials.username;
+    passwordSpan.textContent = credentials.password;
+    employeeIdSpan.textContent = credentials.employee_id;
+    
+    modal.style.display = 'flex';
+  }
+
+  // Close credentials modal
+  function closeCredentialsModal() {
+    document.getElementById('credentialsModal').style.display = 'none';
+  }
+
+  // Copy credentials to clipboard
+  function copyCredentials() {
+    const username = document.getElementById('generatedUsername').textContent;
+    const password = document.getElementById('generatedPassword').textContent;
+    const employeeId = document.getElementById('generatedEmployeeId').textContent;
+    const employeeName = document.getElementById('generatedEmployeeName').textContent;
+    
+    const credentialsText = `Employee Name: ${employeeName}\nEmployee ID: ${employeeId}\nUsername: ${username}\nPassword: ${password}`;
+    
+    navigator.clipboard.writeText(credentialsText).then(() => {
+      Utils.showSuccess('Credentials copied to clipboard!');
+    }).catch(() => {
+      Utils.showErrorAlert('Failed to copy credentials');
+    });
+  }
+
+  // Logout functionality
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('logout')) {
+      e.preventDefault();
+      Session.logout();
+    }
+  });
+</script>
+</body>
+</html>

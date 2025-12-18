@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply leave</title>
+    <link rel="stylesheet" href="../../public/commen.css" />
+    <link rel="stylesheet" href="apply leves.css">
+    
+</head>
+<body style="background-color: rgb(44, 61, 47);">
+
+
+    <div align="center" style="width: 70%; margin-left: 15%; margin-top: 5%; ">
+
+    <div class="profile-card" align="center" style=" width: 45%;">
+
+
+        <!-- Back button -->
+
+    <div align="left" >
+    <button   onclick="history.back()" style= " width: 80px; height: 30px; background-color: #0792f5; color: white; border:solid black; border-radius: 5px; cursor: pointer;">
+        ← Back
+    </button></div>
+
+<form >
+
+    <h1>Apply Leave</h1>
+<br>
+            <!-- User ID -->
+    <div class="settings-section">
+      <label class="section-title">User ID</label>
+      <input type="text" id="opw" class="btn" value=""  placeholder="Enter user_ID" style="width: 80%; background-color: white;"/>
+    </div>
+
+    <!-- from date --> 
+    <div class="settings-section">
+      <label class="section-title">From date</label>
+      <input type="date" id="from" class="btn" value=""  style="width: 80%; background-color: #9b9b9b;"/>
+    </div>
+
+    <!-- To date -->
+    <div class="settings-section">
+      <label class="section-title">To</label>
+      <input type="date" id="to" class="btn" value=""  style="width: 80%; background-color: #9b9b9b;"/>
+    </div>
+
+    <!-- why? -->
+    <div class="settings-section">
+      <label class="section-title">Reson</label>
+      <textarea id="to" class="btn" value=""  style="width: 80%; background-color: #9b9b9b;"></textarea>
+    </div>
+
+
+    <div style="width: 200px; height: 20px; display: flex; gap: 10px;">
+    <button type="submit" id="submit" value="ok" >Apply</button>
+    <button type="reset" id="reset" value="no">clear</button>
+    </div>
+
+</form>
+
+  </div>
+  </div>
+
+  <script src="../../public/commen.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Register Employee</title>
+  <link rel="stylesheet" href="registeruser.css">
+  <link rel="stylesheet" href="commen.css"  />
+
+</head>
+
+
+
+
+<body class="body">
+
+  <div>
+    
+    <main class="main-content" >
+      <br><br>
+      <h1 class="h1h" align="center" >Register Employee</h1>
+
+        <br><br>
+  
+      <div align="center">
+        <div class="profile-card" align="left">
+          
+          
+            <h1 style="font-size:35px;">Register</h1>
+            <br><br>
+            <!--post for best secure-->
+<form id="registerForm" action="registeruser.php" method="POST">
+
+            <div class="button-container">
+                <div>
+                <label>Employee ID</label>
+                <input class="sub" type="text" name="emp_id" placeholder="Enter Employee ID" required/>
+                </div>
+
+                <div>
+                <label>First Name</label>
+                <input class="sub" type="text" name="first_name" placeholder="Enter First Name" required/>
+                </div>
+            </div>
+            <br>
+            <div class="button-container">
+                <div>
+                <label>Last Name</label>
+                <input class="sub" type="text" name="last_name" placeholder="Enter Last Name" required/>
+                </div>
+
+                <div>
+                <label>Gender</label>
+                <select class="sub" id="gender" name="gender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+                </div>
+            </div>
+            <br>
+            <div class="button-container">
+                <div>
+                <label>Email</label>
+                <input class="sub" type="email" name="email" placeholder="Enter Employee Email" required/>
+                </div>
+
+                <div>
+                <label>Date of Birth</label>
+                <input class="sub" type="date" name="date_of_birth" placeholder="Enter Employee Dob"/>
+                </div>   
+            </div>
+            <br>
+            <div class="button-container">
+                <div>
+                <label>Department</label>
+                <select class="sub" name="department" required>
+                  <option value="">Select Department</option>
+                  <option value="Human Resources">Human Resources</option>
+                  <option value="Finance">Finance</option>
+                  <option value="IT">Information Technology</option>
+                  <option value="Marketing">Marketing</option>
+                </select>
+                </div>
+
+                <div>
+                <label>Mobile Number</label>
+                <input class="sub" type="tel" name="mobile" placeholder="Enter Employee mobile number"/>
+                </div>
+            </div>
+            <br>
+            <div class="button-container">
+                <div>
+                <label>Designation</label>
+                <input class="sub" type="text" name="designation" placeholder="Enter Employee Designation" required/>
+                </div>
+            </div>
+            <br><br>
+            
+              <button class="subreset" type="submit">Submit</button>
+              <button class="subreset" type="reset">Reset</button>
+                  <br>
+<br>
+
+            </div>
+            <br><br>
+          
+        </div>
+      </div>
+    </form>
+
+    </main>
+</div>
+
+
+
+</div>
+</div>
+<script src="commen.js"></script>
+<script>
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.textContent;
+    
+    // Show loading state
+    submitButton.textContent = 'Registering...';
+    submitButton.disabled = true;
+    
+    try {
+        const response = await fetch('registeruser.php', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Success: ' + result.message);
+            this.reset(); // Clear the form
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Registration error:', error);
+        alert('Error: Failed to register employee. Please check your connection and try again.');
+    } finally {
+        // Reset button state
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>

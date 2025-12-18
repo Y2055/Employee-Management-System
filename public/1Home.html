@@ -1,0 +1,143 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home</title>
+  <link rel="stylesheet" href="home.css"/>
+  <link rel="stylesheet" href="./commen.css" />
+
+</head>
+<body>
+
+    <nav class="navbar" >
+    <img src="logo.png" alt="logo image" class="logo">
+  
+
+    <div class="nav_list">
+      <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="4about.html" target="_blank">About</a></li>
+          <li><a href="5service.html" target="_blank">Services</a></li>
+          <li><a href="6contact.html" target="_blank">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="dropdown">
+    <button onclick="toggleDropdown()" class="dropbtn"> 
+      <img src="menu.png" align="center" style="width:45px; height: 25px;" alt="menu"> 
+    </button>
+    <div id="myDropdown" class="dropdown-content">
+    <a href="4about.html" target="_blank">About</a>
+    <a href="5service.html" target="_blank">Services</a>
+    <a href="6contact.html" target="_blank">Contact</a>
+    <a href="./3employee.html">Employee</a>
+    <a href="./2admin.html">HR</a>
+
+  <br>
+  </div>
+  </div>
+  </div>
+
+    </nav>
+
+
+
+
+
+    
+
+
+    <h1 class="h1">Example company (Pvt)Ltd</h1>
+    <h3 class="h3">Success with our Products</h3>
+
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+
+    <div>
+      <footer class="footer">
+        <img src="logo.png" alt="logo image" width="100px" height="100px" align="left">
+        <br>
+        <div style="margin-left: 81%;">
+        <p>📍 No: 12/3, example place, city</p>
+        <p>☎  +94 77 123 4567</p>
+        <p>✉  example@email.com</p>
+        </div>
+        <div>       
+        <p style="margin-right: 6.5%; padding: 10px; " >© 2025 Employee management system  |  All rights reserved  |  Web Design and Development by Lakshan</p>
+        </div>
+      </footer>
+
+    <div>
+    
+
+<script>
+  function toggleDropdown() {
+    document.getElementById("myDropdown").classList.toggle("show");
+  }
+
+  // Close the dropdown if user clicks outside of it
+    window.onclick = function(event) {
+      if (!event.target.closest('.dropbtn')) {
+        const dropdowns = document.getElementsByClassName("dropdown-content");
+        for (const dropdown of dropdowns) {
+          dropdown.classList.remove('show');
+        }
+      }
+    };
+
+
+  const toggle = document.getElementById('themeToggle');
+  const label = document.getElementById('modeLabel');
+
+  // Load saved mode
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    toggle.checked = true;
+    label.textContent = 'Dark Mode';
+  } else {
+    document.body.classList.add('light-mode');
+    label.textContent = 'Light Mode';
+  }
+
+  toggle.addEventListener('change', function () {
+    if (this.checked) {
+      document.body.classList.remove('light-mode');
+      document.body.classList.add('dark-mode');
+      localStorage.setItem('theme', 'dark');
+      label.textContent = 'Dark Mode';
+    } else {
+      document.body.classList.remove('dark-mode');
+      document.body.classList.add('light-mode');
+      localStorage.setItem('theme', 'light');
+      label.textContent = 'Light Mode';
+    }
+  });
+
+</script>
+</body>
+</html>

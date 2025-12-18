@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remove Employee</title>
+
+    <link rel="stylesheet" href="remove.css">
+    <link rel="stylesheet" href= "../../public/commen.css" />
+    <link rel="stylesheet" href="setting option.css">
+    
+</head>
+<body>
+
+
+    <div align="center" style="width: 70%; margin-left: 15%; margin-top: 5%; ">
+
+    <div class="profile-card" align="center" style=" width: 45%;">
+
+
+        <!-- Back button -->
+
+    <div align="left" >
+    <button   onclick="history.back()" style= " width: 80px; height: 30px; background-color: #0792f5; color: white; border:solid black; border-radius: 5px; cursor: pointer;">
+        ← Back
+    </button></div>
+
+<form id="removeEmployeeForm">
+<br><br>
+    <h1>Remove Employee</h1>
+
+    <!-- Employee Selection -->
+    <div class="settings-section">
+      <label class="section-title">Select Employee to Remove</label>
+      <select id="employeeSelect" class="btn" style="width: 80%; background-color: #ffffff; color:black;" required>
+        <option value="">Select an employee...</option>
+      </select>
+    </div>
+
+    <!-- Employee Details Display -->
+    <div id="employeeDetails" style="display: none; margin: 20px 0; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+      <h3>Employee Details:</h3>
+      <p><strong>Name:</strong> <span id="empName"></span></p>
+      <p><strong>Employee ID:</strong> <span id="empId"></span></p>
+      <p><strong>Department:</strong> <span id="empDept"></span></p>
+      <p><strong>Email:</strong> <span id="empEmail"></span></p>
+    </div>
+
+<br>
+    <div style="width: 200px; height: 20px; display: flex; gap: 10px;">
+    <button type="reset" id="reset" value="no" style="cursor: pointer;">Reset</button>
+    </div>
+<br><br>
+<!-- Remove Button -->
+    <div class="settings-section">
+      <button type="submit" id="removeBtn" class="btn3" style="background-color: #dc3545; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">REMOVE EMPLOYEE</button>
+    </div>
+
+</form>
+
+  </div>
+  </div>
+
+  <script src="../../public/commen.js"></script>
+  <script src="../api.js"></script>
+  <script>
+    let employees = [];
+
+    // Load employees when page loads
+    document.addEventListener('DOMContentLoaded', async function() {
+      try {
+        // Check authentication
+        const isAuthenticated = await Session.requireAuth();
+        if (!isAuthenticated) return;
+
+        await loadEmployees();
+      } catch (error) {
+        console.error('Error loading page:', error);
+      }
+    });
+
+    async function loadEmployees() {
+      try {
+        const response = await API.getEmployees();
+        if (response.success) {
+          employees = response.data;
+          const employeeSelect = document.getElementById('employeeSelect');
+          
+          // Clear existing options except the first one
+          employeeSelect.innerHTML = '<option value="">Select an employee...</option>';
+          
+          employees.forEach(emp => {
+            const option = document.createElement('option');
+            option.value = emp.id;
+            option.textContent = `${emp.emp_id} - ${emp.first_name} ${emp.last_name}`;
+            employeeSelect.appendChild(option);
+          });
+        } else {
+          Utils.showErrorAlert('Failed to load employees: ' + response.message);
+        }
+      } catch (error) {
+        console.error('Error loading employees:', error);
+        Utils.showErrorAlert('Error loading employees');
+      }
+    }
+
+    // Handle employee selection
+    document.getElementById('employeeSelect').addEventListener('change', function(e) {
+      const selectedId = e.target.value;
+      const employeeDetails = document.getElementById('employeeDetails');
+      
+      if (selectedId) {
+        const employee = employees.find(emp => emp.id == selectedId);
+        if (employee) {
+          document.getElementById('empName').textContent = `${employee.first_name} ${employee.last_name}`;
+          document.getElementById('empId').textContent = employee.emp_id;
+          document.getElementById('empDept').textContent = employee.dept_name || 'N/A';
+          document.getElementById('empEmail').textContent = employee.email;
+          employeeDetails.style.display = 'block';
+        }
+      } else {
+        employeeDetails.style.display = 'none';
+      }
+    });
+
+    // Handle form submission
+    document.getElementById('removeEmployeeForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const selectedId = document.getElementById('employeeSelect').value;
+      
+      if (!selectedId) {
+        Utils.showErrorAlert('Please select an employee to remove');
+        return;
+      }
+
+      const employee = employees.find(emp => emp.id == selectedId);
+      const employeeName = employee ? `${employee.first_name} ${employee.last_name}` : 'Unknown';
+
+      // Confirm deletion
+      if (!confirm(`Are you sure you want to remove ${employeeName}? This action cannot be undone.`)) {
+        return;
+      }
+
+      try {
+        // Show loading
+        const removeBtn = document.getElementById('removeBtn');
+        const originalText = removeBtn.textContent;
+        removeBtn.textContent = 'Removing...';
+        removeBtn.disabled = true;
+
+        // Submit to API
+        const response = await API.deleteEmployee(selectedId);
+        
+        if (response.success) {
+          Utils.showSuccess('Employee removed successfully!');
+          // Reset form
+          document.getElementById('removeEmployeeForm').reset();
+          document.getElementById('employeeDetails').style.display = 'none';
+          // Reload employees list
+          await loadEmployees();
+          // Redirect back to employee list after delay
+          setTimeout(() => {
+            window.location.href = 'employee.html';
+          }, 1500);
+        } else {
+          Utils.showErrorAlert('Failed to remove employee: ' + response.message);
+        }
+      } catch (error) {
+        console.error('Error removing employee:', error);
+        Utils.showErrorAlert('Error removing employee');
+      } finally {
+        // Reset button
+        const removeBtn = document.getElementById('removeBtn');
+        removeBtn.textContent = 'REMOVE EMPLOYEE';
+        removeBtn.disabled = false;
+      }
+    });
+
+    // Logout functionality
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('logout')) {
+        e.preventDefault();
+        Session.logout();
+      }
+    });
+  </script>
+
+</body>
+</html>
